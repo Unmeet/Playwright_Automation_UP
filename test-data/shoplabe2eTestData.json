@@ -1,0 +1,14 @@
+[
+    {
+    "username" : "standard_user",
+    "password" : "Practice@123",
+    "requiredProducts" : "Jacket"
+ },
+
+ {
+    "username" : "slow_user",
+    "password" : "Practice@123",
+    "requiredProducts" : "Aurora Wireless Headphones"
+ }
+
+]
