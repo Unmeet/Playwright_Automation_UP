@@ -5,6 +5,8 @@ exports.customtest = base.test.extend({
 
         username : "locked_user",
         password : "Practice@123",
-        requiredProducts : "Lumen 4K Webcam"
+        requiredProducts : "Lumen 4K Webcam",
+        
+
     }
 });
