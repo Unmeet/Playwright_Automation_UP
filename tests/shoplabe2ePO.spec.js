@@ -1,40 +1,40 @@
 const { test, expect } = require('@playwright/test');
-const {PageObjectManager} = require('../pageobjects/PageObjectManager');
+const { PageObjectManager } = require('../pageobjects/PageObjectManager');
 const dataset = JSON.parse(JSON.stringify(require('../test-data/shoplabe2eTestData.json')));
-const {customtest} = require('../test-data/shoplabe2eTestBase');
+const { customtest } = require('../test-data/shoplabe2eTestBase');
 
 
 //test.describe.configure({mode: 'parallel'});
 for (const data of dataset) {
 
-test(`Shoplab Purchase ${data.requiredProducts} End to End Cycle`, async ({ page }) => {
+    test(`Shoplab Purchase ${data.requiredProducts} End to End Cycle`, async ({ page }) => {
 
-    //login method
-    const poManager = new PageObjectManager(page);
-    const loginPage = poManager.getLoginPage();
-    await loginPage.goTo();
-    await loginPage.login(data.username, data.password);
-    
-    // search and add to cart method
-    const productPage = poManager.getProductPage();
-    await productPage.searchAndAddToCart(data.requiredProducts);
+        //login method
+        const poManager = new PageObjectManager(page);
+        const loginPage = poManager.getLoginPage();
+        await loginPage.goTo();
+        await loginPage.login(data.username, data.password);
 
-    //Go to cart and verify the product added to cart
-    let cartItemName = await productPage.goToCart();
-    expect(cartItemName).toContain(data.requiredProducts);
+        // search and add to cart method
+        const productPage = poManager.getProductPage();
+        await productPage.searchAndAddToCart(data.requiredProducts);
 
-    // PlaceOrder and Verify it
-    const placeOrderPage = poManager.getPlaceOrderPage();
-    await placeOrderPage.applyCoupon();
-    await placeOrderPage.fillAddDetails();
-    await placeOrderPage.deliveryConfirm();
-    await placeOrderPage.cardPayment();
-    await placeOrderPage.reviewOrder();
-    await placeOrderPage.verifyOrder();
+        //Go to cart and verify the product added to cart
+        let cartItemName = await productPage.goToCart();
+        expect(cartItemName).toContain(data.requiredProducts);
 
-    //logout
-    await loginPage.logout();
-});
+        // PlaceOrder and Verify it
+        const placeOrderPage = poManager.getPlaceOrderPage();
+        await placeOrderPage.applyCoupon();
+        await placeOrderPage.fillAddDetails();
+        await placeOrderPage.deliveryConfirm();
+        await placeOrderPage.cardPayment();
+        await placeOrderPage.reviewOrder();
+        await placeOrderPage.verifyOrder();
+
+        //logout
+        await loginPage.logout();
+    });
 }
 
 customtest(`Shoplab Locked User scenario`, async ({ page, testDataforPurchaseOrder }) => {
