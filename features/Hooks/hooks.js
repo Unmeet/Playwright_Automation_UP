@@ -1,26 +1,43 @@
 const { PageObjectManager } = require('../../pageobjects/PageObjectManager');
-const playwright = require('playwright');
-const { Before, BeforeAll, After, AfterAll, BeforeStep, AfterStep, Status } = require('@cucumber/cucumber');
+const { chromium } = require('@playwright/test');
+const { BeforeAll, Before, After, AfterAll, AfterStep, Status } = require('@cucumber/cucumber');
 
+// Module scope so every hook (including AfterAll, which has no World/`this`) can reach it
+let browser;
 
+// One browser for the whole run; headless on CI (no display), headed locally
+BeforeAll(async function () {
+    browser = await chromium.launch({ headless: !!process.env.CI }); //headless: false to watch
+});
+
+// Fresh, isolated context + page per scenario
 Before(async function () {
-    const browser = await playwright.chromium.launch({ headless: false });
-    const context = await browser.newContext();
-    this.page = await context.newPage();
+    this.context = await browser.newContext();
+    this.page = await this.context.newPage();
     this.poManager = new PageObjectManager(this.page);
 });
 
-BeforeStep(function () {
-    // This hook will be executed before all steps in a scenario
-})
-
+// On step failure, attach a screenshot to the Cucumber report
 AfterStep(async function ({ result }) {
-    // This hook will be executed after all steps, and take a screenshot on step failure
     if (result.status === Status.FAILED) {
-        await this.page.screenshot({ path: 'FailedStepSS.png' });
+        const screenshot = await this.page.screenshot();
+        this.attach(screenshot, 'image/png');
     }
-})
+});
 
-After({tags: '@reg'}, async function () {
-    await this.loginPage.logout();
-})
+// Cucumber runs After hooks in REVERSE order of definition,
+// so this one (defined first) runs LAST, after logout below.
+After(async function () {
+    await this.context?.close();
+});
+
+After({ tags: '@reg' }, async function () {
+    // Skip if the login step failed before loginPage was set
+    if (this.loginPage) {
+        await this.loginPage.logout();
+    }
+});
+
+AfterAll(async function () {
+    await browser?.close();
+});
