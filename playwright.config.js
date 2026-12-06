@@ -1,39 +1,61 @@
 // @ts-check
-import { defineConfig, devices } from '@playwright/test';
+const { defineConfig } = require('@playwright/test');
 
+/** Base URL of the local ShopLab server kit (see shoplab-server/README.md). */
+const SHOPLAB_URL = process.env.SHOPLAB_URL || 'http://localhost:3000';
 
 /**
  * @see https://playwright.dev/docs/test-configuration
  */
-const config = ({
+module.exports = defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.js',
   retries: 1, // Number of retries for failed tests. Defaults to 0.
-  workers: 3, //no of parallel execution of test files.
+  workers: 3, // No of parallel execution of test files.
 
   timeout: 20 * 1000, // Maximum time one test can run for.
-  expect:{            // Maximum time expect() should wait for the condition to be met. // assertion timeout
-    timeout: 5 * 1000,
+  expect: {
+    timeout: 5 * 1000, // Maximum time expect() should wait for the condition to be met.
   },
 
   reporter: 'html', // Generates a HTML report after the test run
 
-  use:{
-
-    actionTimeout: 10 *1000, // Maximum time each action such as `click()` can take. Defaults to 0 (no limit).
-    navigationTimeout: 20 *1000, // Maximum time for the navigation methods like `goto()` to complete. Defaults to 30 seconds, pass 0 to disable timeout.
-
-    browserName: 'chromium',  
-    headless: false, // Run tests in headless mode or not
-    ignoreHttpsError: true, // SSL Certification Allow
-    permissions: ['geolocation'], //Location allow
-    screenshot: 'only-on-failure', // Capture screenshot on test failure
-    video: 'retain-on-failure',
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'only-on-failure', // Capture trace on test failure
+  // Starts the ShopLab server kit (real HTTP API on localhost:3000) before the tests run.
+  webServer: {
+    command: 'node shoplab-server/server.js',
+    url: `${SHOPLAB_URL}/api/health`,
+    reuseExistingServer: !process.env.CI,
+    timeout: 30 * 1000,
   },
 
+  // Resets the ShopLab data to its seed once per run.
+  globalSetup: require.resolve('./tests/api/global-setup.js'),
+
+  projects: [
+    {
+      name: 'ui',
+      testIgnore: 'api/**',
+      use: {
+        actionTimeout: 10 * 1000, // Maximum time each action such as `click()` can take.
+        navigationTimeout: 20 * 1000, // Maximum time for navigation methods like `goto()`.
+
+        browserName: 'chromium',
+        headless: false, // Run tests in headless mode or not
+        ignoreHTTPSErrors: true, // SSL Certification Allow
+        permissions: ['geolocation'], // Location allow
+        screenshot: 'only-on-failure', // Capture screenshot on test failure
+        video: 'retain-on-failure',
+        trace: 'retain-on-failure', // Capture trace on test failure
+      },
+    },
+    {
+      name: 'api',
+      testDir: './tests/api',
+      retries: 0, // API tests must be deterministic; no retries hiding failures.
+      use: {
+        baseURL: SHOPLAB_URL,
+        extraHTTPHeaders: { Accept: 'application/json' },
+      },
+    },
+  ],
 });
-
-module.exports = config;
-

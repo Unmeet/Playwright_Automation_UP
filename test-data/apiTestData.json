@@ -1,0 +1,39 @@
+{
+    "password": "Practice@123",
+
+    "users": {
+        "standard": "standard_user",
+        "locked": "locked_user",
+        "slow": "slow_user",
+        "error": "error_user",
+        "admin": "admin"
+    },
+
+    "products": {
+        "headphones": 1,
+        "outOfStock": 3,
+        "tee": 5,
+        "lowStock": 20,
+        "toothbrush": 22,
+        "notExisting": 999999
+    },
+
+    "shippingAddress": {
+        "fullName": "Sam Standard",
+        "phone": "+1 555 010 1001",
+        "line1": "12 Test Street",
+        "city": "Austin",
+        "state": "TX",
+        "zip": "73301",
+        "country": "US"
+    },
+
+    "payment": {
+        "cardName": "Sam Standard",
+        "cardNumber": "4111 1111 1111 1111",
+        "expiry": "12/30",
+        "cvv": "123"
+    },
+
+    "declinedCardNumber": "4000 0000 0000 0002"
+}
